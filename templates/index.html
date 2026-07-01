@@ -30,13 +30,22 @@
     .header-left { display: flex; align-items: center; gap: 10px; }
     header h1 { font-size: 1.1rem; font-weight: 600; }
 
-    .badge {
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+
+    .header-org {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #cbd5e1;
+    }
+
+    .header-dept {
       font-size: 0.68rem;
-      background: #1a3a5c;
-      color: #60a5fa;
-      padding: 2px 8px;
-      border-radius: 99px;
-      font-weight: 500;
+      color: #475569;
     }
 
     #download-all-btn {
@@ -56,11 +65,68 @@
 
     #download-all-btn:hover { background: #1a3050; }
 
+    footer {
+      flex-shrink: 0;
+      padding: 8px 28px;
+      border-top: 1px solid #1e2530;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .footer-text {
+      font-size: 0.68rem;
+      color: #2a3545;
+      font-style: italic;
+    }
+
     main {
       flex: 1;
       min-height: 0;
       display: grid;
       grid-template-columns: 380px 1fr;
+    }
+
+    @media (max-width: 768px) {
+      main {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+        overflow-y: auto;
+      }
+
+      .left-panel {
+        border-right: none;
+        border-bottom: 1px solid #1e2530;
+        min-height: 0;
+        max-height: 50vh;
+      }
+
+      #drop-zone {
+        padding: 16px;
+        gap: 8px;
+      }
+
+      .upload-icon { width: 36px; height: 36px; font-size: 1.1rem; }
+
+      #drop-zone h2 { font-size: 0.82rem; }
+      #drop-zone p  { font-size: 0.7rem; }
+
+      .right-panel {
+        min-height: 50vh;
+      }
+
+      header {
+        padding: 12px 16px;
+      }
+
+      .header-org { font-size: 0.72rem; }
+      .header-dept { font-size: 0.62rem; }
+
+      #download-all-btn {
+        font-size: 0.72rem;
+        padding: 5px 10px;
+      }
+
+      footer { padding: 6px 16px; }
     }
 
     /* ── Left panel ─────────────────────────────────────── */
@@ -307,7 +373,10 @@
   <header>
     <div class="header-left">
       <h1>MarkItDown</h1>
-      <span class="badge">Microsoft</span>
+    </div>
+    <div class="header-right">
+      <span class="header-org">Welspun One</span>
+      <span class="header-dept">AI Department</span>
     </div>
     <button id="download-all-btn" onclick="downloadAll()">⬇ Download All as ZIP</button>
   </header>
@@ -367,6 +436,10 @@
       <div id="preview-output"></div>
     </div>
   </main>
+
+  <footer>
+    <span class="footer-text">fuelled by curiosity and caffeine</span>
+  </footer>
 
   <script>
     // ── State ────────────────────────────────────────────────────────────────
