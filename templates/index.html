@@ -4,12 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MarkItDown</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
-    html, body {
-      height: 100%;
-    }
+    html, body { height: 100%; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -21,13 +20,14 @@
 
     header {
       flex-shrink: 0;
-      padding: 16px 28px;
+      padding: 14px 28px;
       border-bottom: 1px solid #1e2530;
       display: flex;
       align-items: center;
-      gap: 10px;
+      justify-content: space-between;
     }
 
+    .header-left { display: flex; align-items: center; gap: 10px; }
     header h1 { font-size: 1.1rem; font-weight: 600; }
 
     .badge {
@@ -39,28 +39,42 @@
       font-weight: 500;
     }
 
-    main {
-      flex: 1;
-      min-height: 0;           /* critical — lets flex child shrink below content size */
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    #download-all-btn {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: #1e3a5f;
+      color: #60a5fa;
+      border: 1px solid #2563eb44;
+      border-radius: 8px;
+      padding: 7px 16px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s;
     }
 
-    /* ── Panels ─────────────────────────────────────────── */
-    .panel {
+    #download-all-btn:hover { background: #1a3050; }
+
+    main {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+    }
+
+    /* ── Left panel ─────────────────────────────────────── */
+    .left-panel {
       display: flex;
       flex-direction: column;
       min-height: 0;
       border-right: 1px solid #1e2530;
-      overflow: hidden;
     }
-
-    .panel:last-child { border-right: none; }
 
     .panel-header {
       flex-shrink: 0;
-      padding: 10px 18px;
-      font-size: 0.72rem;
+      padding: 10px 16px;
+      font-size: 0.7rem;
       font-weight: 600;
       text-transform: uppercase;
       letter-spacing: 0.08em;
@@ -72,113 +86,164 @@
       justify-content: space-between;
     }
 
-    /* ── Drop zone ──────────────────────────────────────── */
+    #file-count { color: #475569; font-weight: 400; text-transform: none; letter-spacing: 0; }
+
+    /* Drop zone */
     #drop-zone {
-      flex: 1;
-      min-height: 0;
+      flex-shrink: 0;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      padding: 32px;
+      gap: 12px;
+      padding: 28px 20px;
       cursor: pointer;
+      border-bottom: 1px solid #1e2530;
       transition: background 0.15s;
     }
 
     #drop-zone.drag-over { background: #0d1f30; }
 
     .upload-icon {
-      width: 52px;
-      height: 52px;
-      border-radius: 14px;
+      width: 44px; height: 44px;
+      border-radius: 12px;
       background: #1a2535;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem;
     }
 
-    #drop-zone h2 { font-size: 0.95rem; font-weight: 500; color: #cbd5e1; }
-    #drop-zone p  { font-size: 0.8rem; color: #475569; }
+    #drop-zone h2 { font-size: 0.88rem; font-weight: 500; color: #cbd5e1; }
+    #drop-zone p  { font-size: 0.76rem; color: #475569; }
 
     .formats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      justify-content: center;
-      max-width: 280px;
+      display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;
     }
 
     .fmt {
-      font-size: 0.68rem;
-      background: #1a2535;
-      color: #94a3b8;
-      padding: 2px 7px;
-      border-radius: 4px;
+      font-size: 0.65rem; background: #1a2535; color: #94a3b8;
+      padding: 2px 6px; border-radius: 3px;
     }
 
-    #file-input { display: none; }
-
     .btn-primary {
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 20px;
-      font-size: 0.82rem;
-      font-weight: 500;
-      cursor: pointer;
+      background: #2563eb; color: #fff; border: none;
+      border-radius: 7px; padding: 7px 18px;
+      font-size: 0.8rem; font-weight: 500; cursor: pointer;
     }
 
     .btn-primary:hover { background: #1d4ed8; }
+    #file-input { display: none; }
 
-    #convert-status {
-      font-size: 0.78rem;
-      color: #94a3b8;
-      min-height: 18px;
-      text-align: center;
-    }
-
-    #convert-status.error { color: #f87171; }
-
-    /* ── Output panel ───────────────────────────────────── */
-    #output-panel {
+    /* File list */
+    #file-list {
       flex: 1;
       min-height: 0;
+      overflow-y: auto;
+    }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-bottom: 1px solid #1a2030;
+      cursor: pointer;
+      transition: background 0.12s;
+      user-select: none;
+    }
+
+    .file-item:hover { background: #111827; }
+    .file-item.active { background: #0d1f30; border-left: 2px solid #2563eb; padding-left: 14px; }
+
+    .file-icon { font-size: 1.1rem; flex-shrink: 0; }
+
+    .file-info { flex: 1; min-width: 0; }
+
+    .file-name {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .file-status {
+      font-size: 0.7rem;
+      margin-top: 2px;
+    }
+
+    .file-status.pending  { color: #475569; }
+    .file-status.converting { color: #f59e0b; }
+    .file-status.done  { color: #34d399; }
+    .file-status.error { color: #f87171; }
+
+    .file-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .icon-btn {
+      background: #1a2535; border: none; border-radius: 5px;
+      color: #64748b; padding: 4px 7px; cursor: pointer; font-size: 0.72rem;
+      display: flex; align-items: center;
+    }
+
+    .icon-btn:hover { background: #1e2d42; color: #94a3b8; }
+    .icon-btn:disabled { opacity: 0.3; cursor: default; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid #1e2530;
+      border-top-color: #f59e0b;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    /* Empty list */
+    .list-empty {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      height: 100%; color: #2a3545;
+      font-size: 0.8rem; gap: 8px;
+    }
+
+    /* ── Right panel ────────────────────────────────────── */
+    .right-panel {
       display: flex;
       flex-direction: column;
+      min-height: 0;
     }
 
-    .output-actions {
-      display: none;
+    .output-header {
+      flex-shrink: 0;
+      padding: 10px 18px;
+      border-bottom: 1px solid #1e2530;
+      background: #0d1017;
+      display: flex;
       align-items: center;
-      gap: 6px;
+      justify-content: space-between;
     }
+
+    .output-title {
+      font-size: 0.7rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.08em; color: #64748b;
+    }
+
+    .output-file-name {
+      font-size: 0.75rem; color: #475569;
+    }
+
+    .output-actions { display: flex; gap: 6px; }
 
     .action-btn {
-      font-size: 0.7rem;
-      border: none;
-      border-radius: 5px;
-      padding: 3px 10px;
-      cursor: pointer;
+      font-size: 0.7rem; border: none; border-radius: 5px;
+      padding: 3px 10px; cursor: pointer;
     }
 
-    #copy-btn {
-      background: #1a2535;
-      color: #94a3b8;
-    }
-
+    #copy-btn { background: #1a2535; color: #94a3b8; }
     #copy-btn:hover { background: #1e2d42; color: #e2e8f0; }
+    #dl-single-btn { background: #162032; color: #60a5fa; }
+    #dl-single-btn:hover { background: #1a2d47; }
 
-    #download-btn {
-      background: #162032;
-      color: #60a5fa;
-    }
-
-    #download-btn:hover { background: #1a2d47; color: #93c5fd; }
-
-    /* Tab bar */
     #output-tabs {
       flex-shrink: 0;
       display: flex;
@@ -187,38 +252,26 @@
     }
 
     .tab-btn {
-      padding: 8px 18px;
-      font-size: 0.76rem;
-      font-weight: 500;
-      color: #475569;
-      border: none;
-      background: transparent;
-      cursor: pointer;
-      border-bottom: 2px solid transparent;
+      padding: 8px 18px; font-size: 0.76rem; font-weight: 500;
+      color: #475569; border: none; background: transparent;
+      cursor: pointer; border-bottom: 2px solid transparent;
     }
 
     .tab-btn.active { color: #60a5fa; border-bottom-color: #2563eb; }
     .tab-btn:hover:not(.active) { color: #94a3b8; }
 
-    /* Empty state */
     #empty-state {
       flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #334155;
-      font-size: 0.82rem;
-      gap: 8px;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      color: #2a3545; font-size: 0.82rem; gap: 8px;
     }
 
     #empty-state .big { font-size: 2.2rem; }
 
-    /* Content areas */
     #raw-output, #preview-output {
       display: none;
-      flex: 1;
-      min-height: 0;
+      flex: 1; min-height: 0;
       overflow-y: auto;
       padding: 20px 24px;
     }
@@ -227,15 +280,11 @@
 
     #raw-output {
       font-family: "SF Mono", "Fira Code", ui-monospace, monospace;
-      font-size: 0.82rem;
-      line-height: 1.7;
-      white-space: pre-wrap;
-      color: #94a3b8;
+      font-size: 0.82rem; line-height: 1.7;
+      white-space: pre-wrap; color: #94a3b8;
     }
 
-    /* Preview markdown styles */
     #preview-output { font-size: 0.88rem; line-height: 1.7; color: #cbd5e1; }
-
     #preview-output h1 { font-size: 1.5rem; color: #e2e8f0; margin: 1.2em 0 0.4em; border-bottom: 1px solid #1e2530; padding-bottom: 0.3em; }
     #preview-output h2 { font-size: 1.2rem; color: #e2e8f0; margin: 1em 0 0.35em; }
     #preview-output h3, #preview-output h4 { font-size: 1rem; color: #e2e8f0; margin: 0.9em 0 0.3em; }
@@ -250,227 +299,322 @@
     #preview-output th, #preview-output td { border: 1px solid #1e2530; padding: 7px 12px; text-align: left; }
     #preview-output th { background: #1a2535; color: #94a3b8; font-size: 0.82rem; }
     #preview-output a { color: #60a5fa; text-decoration: none; }
-    #preview-output a:hover { text-decoration: underline; }
-    #preview-output hr { border: none; border-top: 1px solid #1e2530; margin: 1.2em 0; }
     #preview-output strong { color: #e2e8f0; }
+    #preview-output hr { border: none; border-top: 1px solid #1e2530; margin: 1.2em 0; }
   </style>
 </head>
 <body>
   <header>
-    <h1>MarkItDown</h1>
-    <span class="badge">Microsoft</span>
+    <div class="header-left">
+      <h1>MarkItDown</h1>
+      <span class="badge">Microsoft</span>
+    </div>
+    <button id="download-all-btn" onclick="downloadAll()">⬇ Download All as ZIP</button>
   </header>
 
   <main>
-    <!-- Left: upload -->
-    <div class="panel">
-      <div class="panel-header">Input</div>
+    <!-- ── Left panel ── -->
+    <div class="left-panel">
+      <div class="panel-header">
+        <span>Files</span>
+        <span id="file-count"></span>
+      </div>
+
       <div id="drop-zone">
         <div class="upload-icon">📄</div>
-        <h2>Drop a file here</h2>
-        <p>or click to browse</p>
+        <h2>Drop files here</h2>
+        <p>or click to browse — select multiple</p>
         <div class="formats">
-          <span class="fmt">PDF</span>
-          <span class="fmt">DOCX</span>
-          <span class="fmt">PPTX</span>
-          <span class="fmt">XLSX</span>
-          <span class="fmt">HTML</span>
-          <span class="fmt">CSV</span>
-          <span class="fmt">ZIP</span>
-          <span class="fmt">EPUB</span>
-          <span class="fmt">Image</span>
-          <span class="fmt">Audio</span>
+          <span class="fmt">PDF</span><span class="fmt">DOCX</span>
+          <span class="fmt">PPTX</span><span class="fmt">XLSX</span>
+          <span class="fmt">HTML</span><span class="fmt">CSV</span>
+          <span class="fmt">EPUB</span><span class="fmt">Image</span>
         </div>
-        <button class="btn-primary" id="choose-btn">Choose file</button>
-        <input type="file" id="file-input" />
-        <span id="convert-status"></span>
+        <button class="btn-primary" id="choose-btn">Choose files</button>
+        <input type="file" id="file-input" multiple />
+      </div>
+
+      <div id="file-list">
+        <div class="list-empty" id="list-empty">
+          <span>No files yet</span>
+        </div>
       </div>
     </div>
 
-    <!-- Right: output -->
-    <div class="panel">
-      <div class="panel-header">
-        <span>Output</span>
-        <div class="output-actions" id="output-actions">
+    <!-- ── Right panel ── -->
+    <div class="right-panel">
+      <div class="output-header">
+        <div>
+          <div class="output-title">Output</div>
+          <div class="output-file-name" id="output-file-name"></div>
+        </div>
+        <div class="output-actions" id="output-actions" style="display:none">
           <button class="action-btn" id="copy-btn">Copy</button>
-          <button class="action-btn" id="download-btn">⬇ Download .md</button>
+          <button class="action-btn" id="dl-single-btn">⬇ Download .md</button>
         </div>
       </div>
-      <div id="output-panel">
-        <div id="output-tabs">
-          <button class="tab-btn active" data-tab="raw">Raw</button>
-          <button class="tab-btn" data-tab="preview">Preview</button>
-        </div>
-        <div id="empty-state">
-          <span class="big">✦</span>
-          <span>Converted markdown will appear here</span>
-        </div>
-        <pre id="raw-output"></pre>
-        <div id="preview-output"></div>
+
+      <div id="output-tabs">
+        <button class="tab-btn active" data-tab="raw">Raw</button>
+        <button class="tab-btn" data-tab="preview">Preview</button>
       </div>
+
+      <div id="empty-state">
+        <span class="big">✦</span>
+        <span>Select a converted file to preview it</span>
+      </div>
+      <pre id="raw-output"></pre>
+      <div id="preview-output"></div>
     </div>
   </main>
 
   <script>
+    // ── State ────────────────────────────────────────────────────────────────
+    const files = [];   // { id, file, status, markdown, error }
+    let activeId = null;
+    let currentTab = "raw";
+
+    // ── DOM refs ─────────────────────────────────────────────────────────────
     const dropZone      = document.getElementById("drop-zone");
     const fileInput     = document.getElementById("file-input");
     const chooseBtn     = document.getElementById("choose-btn");
-    const statusEl      = document.getElementById("convert-status");
-    const outputActions = document.getElementById("output-actions");
+    const fileList      = document.getElementById("file-list");
+    const listEmpty     = document.getElementById("list-empty");
+    const fileCount     = document.getElementById("file-count");
+    const downloadAllBtn = document.getElementById("download-all-btn");
     const emptyState    = document.getElementById("empty-state");
     const rawOutput     = document.getElementById("raw-output");
     const previewOutput = document.getElementById("preview-output");
+    const outputActions = document.getElementById("output-actions");
+    const outputFileName = document.getElementById("output-file-name");
     const copyBtn       = document.getElementById("copy-btn");
-    const downloadBtn   = document.getElementById("download-btn");
+    const dlSingleBtn   = document.getElementById("dl-single-btn");
 
-    let currentTab = "raw";
-    let currentFilename = "output";
-    let markdownText = "";
-
-    // ── File picking ─────────────────────────────────────────
+    // ── File picking ─────────────────────────────────────────────────────────
     chooseBtn.addEventListener("click", e => { e.stopPropagation(); fileInput.click(); });
-    fileInput.addEventListener("change", e => { if (e.target.files[0]) handleFile(e.target.files[0]); });
-
+    fileInput.addEventListener("change", e => addFiles(Array.from(e.target.files)));
     dropZone.addEventListener("dragover",  e => { e.preventDefault(); dropZone.classList.add("drag-over"); });
-    dropZone.addEventListener("dragleave", ()  => dropZone.classList.remove("drag-over"));
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("drag-over"));
     dropZone.addEventListener("drop", e => {
-      e.preventDefault();
-      dropZone.classList.remove("drag-over");
-      if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]);
+      e.preventDefault(); dropZone.classList.remove("drag-over");
+      addFiles(Array.from(e.dataTransfer.files));
     });
-    dropZone.addEventListener("click", e => {
-      if (e.target !== chooseBtn) fileInput.click();
-    });
+    dropZone.addEventListener("click", e => { if (e.target !== chooseBtn) fileInput.click(); });
 
-    // ── Convert ──────────────────────────────────────────────
-    function handleFile(file) {
-      setStatus("Converting " + file.name + "…", false);
+    // ── Add files ────────────────────────────────────────────────────────────
+    function addFiles(newFiles) {
+      newFiles.forEach(file => {
+        const id = Date.now() + Math.random();
+        files.push({ id, file, status: "pending", markdown: null, error: null });
+        renderFileItem(files[files.length - 1]);
+        convertFile(files[files.length - 1]);
+      });
+      updateCount();
+      listEmpty.style.display = "none";
+    }
+
+    // ── Convert ──────────────────────────────────────────────────────────────
+    function convertFile(entry) {
+      entry.status = "converting";
+      updateFileItem(entry);
 
       const form = new FormData();
-      form.append("file", file);
+      form.append("file", entry.file);
 
       fetch("/convert", { method: "POST", body: form })
-        .then(res => {
-          if (!res.ok) return res.json().then(d => { throw new Error(d.error || "Server error " + res.status); });
-          return res.json();
-        })
+        .then(r => r.json())
         .then(data => {
-          setStatus("", false);
-          currentFilename = data.filename || file.name;
-          markdownText = data.markdown || "";
-          renderOutput();
+          if (data.error) {
+            entry.status = "error";
+            entry.error  = data.error;
+          } else {
+            entry.status   = "done";
+            entry.markdown = data.markdown;
+          }
+          updateFileItem(entry);
+          updateCount();
+          updateDownloadAll();
+          // Auto-select first completed file
+          if (activeId === null && entry.status === "done") selectFile(entry.id);
         })
-        .catch(err => setStatus(err.message || "Conversion failed", true));
+        .catch(() => {
+          entry.status = "error";
+          entry.error  = "Network error";
+          updateFileItem(entry);
+          updateCount();
+        });
     }
 
-    function setStatus(msg, isError) {
-      statusEl.textContent = msg;
-      statusEl.className = isError ? "error" : "";
+    // ── Render file list ─────────────────────────────────────────────────────
+    function fileIcon(name) {
+      const ext = name.split(".").pop().toLowerCase();
+      const map = { pdf:"📕", doc:"📘", docx:"📘", ppt:"📙", pptx:"📙",
+                    xls:"📗", xlsx:"📗", csv:"📊", html:"🌐", htm:"🌐",
+                    epub:"📖", png:"🖼️", jpg:"🖼️", jpeg:"🖼️", gif:"🖼️",
+                    mp3:"🎵", wav:"🎵", mp4:"🎬" };
+      return map[ext] || "📄";
     }
 
-    // ── Render ───────────────────────────────────────────────
-    function renderOutput() {
-      rawOutput.textContent = markdownText;
-      previewOutput.innerHTML = renderMarkdown(markdownText);
+    function renderFileItem(entry) {
+      const el = document.createElement("div");
+      el.className = "file-item";
+      el.dataset.id = entry.id;
+      el.innerHTML = itemHTML(entry);
+      el.addEventListener("click", () => selectFile(entry.id));
+      fileList.appendChild(el);
+    }
+
+    function updateFileItem(entry) {
+      const el = fileList.querySelector(`[data-id="${entry.id}"]`);
+      if (el) el.innerHTML = itemHTML(entry);
+    }
+
+    function itemHTML(entry) {
+      const statusLabel = { pending: "Waiting…", converting: "Converting…", done: "Done", error: "Failed" }[entry.status];
+      const spinner = entry.status === "converting" ? `<div class="spinner"></div>` : "";
+      const dlBtn   = entry.status === "done"
+        ? `<button class="icon-btn" title="Download" onclick="event.stopPropagation(); downloadSingle(${entry.id})">⬇</button>`
+        : `<button class="icon-btn" disabled>⬇</button>`;
+      return `
+        ${spinner || `<span class="file-icon">${fileIcon(entry.file.name)}</span>`}
+        <div class="file-info">
+          <div class="file-name" title="${entry.file.name}">${entry.file.name}</div>
+          <div class="file-status ${entry.status}">${entry.status === "error" ? entry.error : statusLabel}</div>
+        </div>
+        <div class="file-actions">${dlBtn}</div>`;
+    }
+
+    function updateCount() {
+      const done  = files.filter(f => f.status === "done").length;
+      const total = files.length;
+      fileCount.textContent = total ? `${done}/${total} done` : "";
+    }
+
+    function updateDownloadAll() {
+      const hasDone = files.some(f => f.status === "done");
+      downloadAllBtn.style.display = hasDone ? "flex" : "none";
+    }
+
+    // ── Select file for preview ───────────────────────────────────────────────
+    function selectFile(id) {
+      activeId = id;
+      const entry = files.find(f => f.id === id);
+
+      // Highlight active row
+      document.querySelectorAll(".file-item").forEach(el => {
+        el.classList.toggle("active", parseFloat(el.dataset.id) === id);
+      });
+
+      if (!entry || entry.status !== "done") {
+        emptyState.style.display = "flex";
+        rawOutput.style.display = previewOutput.style.display = "none";
+        outputActions.style.display = "none";
+        outputFileName.textContent = "";
+        return;
+      }
+
+      outputFileName.textContent = entry.file.name;
+      rawOutput.textContent = entry.markdown;
+      previewOutput.innerHTML = renderMarkdown(entry.markdown);
       emptyState.style.display = "none";
       outputActions.style.display = "flex";
       showTab(currentTab);
     }
 
-    function showTab(tab) {
-      currentTab = tab;
-      document.querySelectorAll(".tab-btn").forEach(b => {
-        b.classList.toggle("active", b.dataset.tab === tab);
-      });
-      rawOutput.style.display     = tab === "raw"     ? "block" : "none";
-      previewOutput.style.display = tab === "preview" ? "block" : "none";
-    }
-
+    // ── Tabs ─────────────────────────────────────────────────────────────────
     document.querySelectorAll(".tab-btn").forEach(b => {
       b.addEventListener("click", () => showTab(b.dataset.tab));
     });
 
-    // ── Actions ──────────────────────────────────────────────
+    function showTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll(".tab-btn").forEach(b =>
+        b.classList.toggle("active", b.dataset.tab === tab));
+      rawOutput.style.display     = tab === "raw"     ? "block" : "none";
+      previewOutput.style.display = tab === "preview" ? "block" : "none";
+    }
+
+    // ── Copy ─────────────────────────────────────────────────────────────────
     copyBtn.addEventListener("click", () => {
-      navigator.clipboard.writeText(markdownText).then(() => {
+      const entry = files.find(f => f.id === activeId);
+      if (!entry) return;
+      navigator.clipboard.writeText(entry.markdown).then(() => {
         copyBtn.textContent = "Copied!";
-        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1500);
+        setTimeout(() => copyBtn.textContent = "Copy", 1500);
       });
     });
 
-    downloadBtn.addEventListener("click", () => {
-      const blob = new Blob([markdownText], { type: "text/markdown;charset=utf-8" });
-      const url  = URL.createObjectURL(blob);
-      const a    = document.createElement("a");
-      a.href     = url;
-      a.download = currentFilename.replace(/\.[^.]+$/, "") + ".md";
-      document.body.appendChild(a);
-      a.click();
+    // ── Download single ───────────────────────────────────────────────────────
+    dlSingleBtn.addEventListener("click", () => {
+      const entry = files.find(f => f.id === activeId);
+      if (entry) downloadSingle(entry.id);
+    });
+
+    function downloadSingle(id) {
+      const entry = files.find(f => f.id === id);
+      if (!entry || !entry.markdown) return;
+      triggerDownload(entry.markdown, mdName(entry.file.name));
+    }
+
+    // ── Download all as ZIP ───────────────────────────────────────────────────
+    async function downloadAll() {
+      const done = files.filter(f => f.status === "done");
+      if (!done.length) return;
+
+      const zip = new JSZip();
+      done.forEach(entry => zip.file(mdName(entry.file.name), entry.markdown));
+
+      const blob = await zip.generateAsync({ type: "blob" });
+      triggerDownload(blob, "markitdown-export.zip");
+    }
+
+    function mdName(filename) {
+      return filename.replace(/\.[^.]+$/, "") + ".md";
+    }
+
+    function triggerDownload(content, filename) {
+      const url = URL.createObjectURL(
+        content instanceof Blob ? content : new Blob([content], { type: "text/markdown;charset=utf-8" })
+      );
+      const a = document.createElement("a");
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-    });
+    }
 
-    // ── Markdown renderer ────────────────────────────────────
+    // ── Markdown renderer ─────────────────────────────────────────────────────
     function renderMarkdown(text) {
-      // Escape HTML first
-      let html = text
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-
-      // Fenced code blocks
+      let html = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
       html = html.replace(/```[\w]*\n([\s\S]*?)```/g, "<pre><code>$1</code></pre>");
-
-      // Headings
       html = html
-        .replace(/^#{6}\s+(.+)$/gm, "<h6>$1</h6>")
-        .replace(/^#{5}\s+(.+)$/gm, "<h5>$1</h5>")
-        .replace(/^#{4}\s+(.+)$/gm, "<h4>$1</h4>")
-        .replace(/^#{3}\s+(.+)$/gm, "<h3>$1</h3>")
-        .replace(/^#{2}\s+(.+)$/gm, "<h2>$1</h2>")
-        .replace(/^#{1}\s+(.+)$/gm, "<h1>$1</h1>");
-
-      // Horizontal rule
-      html = html.replace(/^---+$/gm, "<hr>");
-
-      // Bold / italic / code
+        .replace(/^#{6}\s+(.+)$/gm,"<h6>$1</h6>").replace(/^#{5}\s+(.+)$/gm,"<h5>$1</h5>")
+        .replace(/^#{4}\s+(.+)$/gm,"<h4>$1</h4>").replace(/^#{3}\s+(.+)$/gm,"<h3>$1</h3>")
+        .replace(/^#{2}\s+(.+)$/gm,"<h2>$1</h2>").replace(/^#{1}\s+(.+)$/gm,"<h1>$1</h1>");
+      html = html.replace(/^---+$/gm,"<hr>");
       html = html
-        .replace(/\*\*\*(.+?)\*\*\*/g, "<strong><em>$1</em></strong>")
-        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
-        .replace(/\*(.+?)\*/g, "<em>$1</em>")
-        .replace(/`([^`]+)`/g, "<code>$1</code>");
-
-      // Links and images
+        .replace(/\*\*\*(.+?)\*\*\*/g,"<strong><em>$1</em></strong>")
+        .replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")
+        .replace(/\*(.+?)\*/g,"<em>$1</em>")
+        .replace(/`([^`]+)`/g,"<code>$1</code>");
       html = html
-        .replace(/!\[([^\]]*)\]\(([^)]+)\)/g, '<img src="$2" alt="$1" style="max-width:100%">')
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
-
-      // Blockquote
-      html = html.replace(/^&gt;\s?(.+)$/gm, "<blockquote>$1</blockquote>");
-
-      // Lists — group consecutive li lines
-      html = html.replace(/^[-*+]\s+(.+)$/gm, "<li>$1</li>");
-      html = html.replace(/(<li>[\s\S]+?<\/li>)(\n(?!<li>)|$)/g, "<ul>$1</ul>$2");
-
-      // Tables (basic: | col | col |)
-      html = html.replace(/((?:^\|.+\|\n)+)/gm, (table) => {
+        .replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img src="$2" alt="$1" style="max-width:100%">')
+        .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2">$1</a>');
+      html = html.replace(/^&gt;\s?(.+)$/gm,"<blockquote>$1</blockquote>");
+      html = html.replace(/^[-*+]\s+(.+)$/gm,"<li>$1</li>");
+      html = html.replace(/(<li>[\s\S]+?<\/li>)(\n(?!<li>)|$)/g,"<ul>$1</ul>$2");
+      html = html.replace(/((?:^\|.+\|\n)+)/gm, table => {
         const rows = table.trim().split("\n").filter(r => !/^\|[-:| ]+\|$/.test(r));
         if (!rows.length) return table;
-        const header = rows[0];
-        const body   = rows.slice(1);
-        const cell   = (r, tag) => r.replace(/^\||\|$/g, "").split("|").map(c => `<${tag}>${c.trim()}</${tag}>`).join("");
-        return "<table><thead><tr>" + cell(header, "th") + "</tr></thead><tbody>"
-          + body.map(r => "<tr>" + cell(r, "td") + "</tr>").join("") + "</tbody></table>";
+        const cell = (r, tag) => r.replace(/^\||\|$/g,"").split("|").map(c=>`<${tag}>${c.trim()}</${tag}>`).join("");
+        return "<table><thead><tr>"+cell(rows[0],"th")+"</tr></thead><tbody>"+rows.slice(1).map(r=>"<tr>"+cell(r,"td")+"</tr>").join("")+"</tbody></table>";
       });
-
-      // Paragraphs — wrap lines that aren't already block elements
       const BLOCK = /^(<h[1-6]|<ul|<ol|<li|<pre|<table|<blockquote|<hr)/;
       html = html.split("\n").map(line => {
-        if (line === "") return "<br>";
+        if (line==="") return "<br>";
         if (BLOCK.test(line)) return line;
-        return "<p>" + line + "</p>";
+        return "<p>"+line+"</p>";
       }).join("\n");
-
       return html;
     }
   </script>
