@@ -1,0 +1,5 @@
+SAMPLE PLAIN TEXT
+
+This is plain text passed through MarkItDown.
+
+Welspun One | AI Department
