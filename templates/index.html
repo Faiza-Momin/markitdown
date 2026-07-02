@@ -7,85 +7,421 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     html, body { height: 100%; }
+
+    /* ── Light theme (default) ───────────────────────────── */
+    :root {
+      --bg:                #ffffff;
+      --bg-sub:            #f8fafc;
+      --bg-panel:          #f1f5f9;
+      --border:            #e2e8f0;
+      --text-primary:      #0f172a;
+      --text-secondary:    #475569;
+      --text-muted:        #94a3b8;
+      --text-placeholder:  #cbd5e1;
+      --accent:            #2563eb;
+      --accent-bg:         #eff6ff;
+      --accent-border:     #bfdbfe;
+      --item-hover:        #f8fafc;
+      --item-active-bg:    #eff6ff;
+      --item-active-border:#2563eb;
+      --file-name:         #1e293b;
+      --code-bg:           #f1f5f9;
+      --drag-over:         #eff6ff;
+      --icon-bg:           #e2e8f0;
+      --fmt-bg:            #e2e8f0;
+      --fmt-color:         #64748b;
+      --spinner-track:     #e2e8f0;
+      --empty-color:       #cbd5e1;
+      --copy-bg:           #f1f5f9;
+      --copy-color:        #64748b;
+      --dl-bg:             #eff6ff;
+      --dl-color:          #2563eb;
+      --dl-all-bg:         #eff6ff;
+      --dl-all-color:      #2563eb;
+      --dl-all-border:     #bfdbfe;
+      --tab-active-color:  #2563eb;
+      --footer-color:      #94a3b8;
+      --status-done:       #16a34a;
+      --status-converting: #d97706;
+      --status-error:      #dc2626;
+      --status-pending:    #94a3b8;
+      --preview-h:         #0f172a;
+      --preview-text:      #334155;
+      --preview-border:    #e2e8f0;
+      --preview-th-bg:     #f8fafc;
+      --preview-link:      #2563eb;
+      --preview-blockquote:#64748b;
+      --toggle-bg:         #e2e8f0;
+      --toggle-color:      #475569;
+    }
+
+    /* ── Dark theme ──────────────────────────────────────── */
+    body.dark {
+      --bg:                #0f1117;
+      --bg-sub:            #0d1017;
+      --bg-panel:          #111827;
+      --border:            #1e2530;
+      --text-primary:      #e2e8f0;
+      --text-secondary:    #94a3b8;
+      --text-muted:        #64748b;
+      --text-placeholder:  #475569;
+      --accent:            #2563eb;
+      --accent-bg:         #1e3a5f;
+      --accent-border:     #2563eb44;
+      --item-hover:        #111827;
+      --item-active-bg:    #0d1f30;
+      --item-active-border:#2563eb;
+      --file-name:         #cbd5e1;
+      --code-bg:           #1a2535;
+      --drag-over:         #0d1f30;
+      --icon-bg:           #1a2535;
+      --fmt-bg:            #1a2535;
+      --fmt-color:         #94a3b8;
+      --spinner-track:     #1e2530;
+      --empty-color:       #2a3545;
+      --copy-bg:           #1a2535;
+      --copy-color:        #94a3b8;
+      --dl-bg:             #162032;
+      --dl-color:          #60a5fa;
+      --dl-all-bg:         #1e3a5f;
+      --dl-all-color:      #60a5fa;
+      --dl-all-border:     #2563eb44;
+      --tab-active-color:  #60a5fa;
+      --footer-color:      #2a3545;
+      --status-done:       #34d399;
+      --status-converting: #f59e0b;
+      --status-error:      #f87171;
+      --status-pending:    #475569;
+      --preview-h:         #e2e8f0;
+      --preview-text:      #cbd5e1;
+      --preview-border:    #1e2530;
+      --preview-th-bg:     #1a2535;
+      --preview-link:      #60a5fa;
+      --preview-blockquote:#64748b;
+      --toggle-bg:         #1a2535;
+      --toggle-color:      #94a3b8;
+    }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #0f1117;
-      color: #e2e8f0;
+      background: var(--bg);
+      color: var(--text-primary);
       display: flex;
       flex-direction: column;
+      transition: background 0.2s, color 0.2s;
     }
 
+    /* ── Header ─────────────────────────────────────────── */
     header {
       flex-shrink: 0;
       padding: 14px 28px;
-      border-bottom: 1px solid #1e2530;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 12px;
     }
 
-    .header-left { display: flex; align-items: center; gap: 10px; }
-    header h1 { font-size: 1.1rem; font-weight: 600; }
+    .header-left { display: flex; align-items: center; gap: 12px; }
+    header h1 { font-size: 1.1rem; font-weight: 700; color: var(--text-primary); }
+
+    #theme-toggle {
+      background: var(--toggle-bg);
+      color: var(--toggle-color);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 1rem;
+      cursor: pointer;
+      line-height: 1;
+      transition: background 0.15s;
+    }
+
+    #theme-toggle:hover { opacity: 0.8; }
 
     .header-right {
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 2px;
+      gap: 1px;
     }
 
-    .header-org {
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: #cbd5e1;
-    }
+    .header-org  { font-size: 0.78rem; font-weight: 600; color: var(--text-primary); }
+    .header-dept { font-size: 0.68rem; color: var(--text-secondary); }
 
-    .header-dept {
-      font-size: 0.68rem;
-      color: #475569;
-    }
-
+    /* ── Download all ────────────────────────────────────── */
     #download-all-btn {
       display: none;
       align-items: center;
       gap: 6px;
-      background: #1e3a5f;
-      color: #60a5fa;
-      border: 1px solid #2563eb44;
+      background: var(--dl-all-bg);
+      color: var(--dl-all-color);
+      border: 1px solid var(--dl-all-border);
       border-radius: 8px;
-      padding: 7px 16px;
-      font-size: 0.82rem;
+      padding: 7px 14px;
+      font-size: 0.8rem;
       font-weight: 500;
       cursor: pointer;
-      transition: background 0.15s;
+      white-space: nowrap;
     }
 
-    #download-all-btn:hover { background: #1a3050; }
+    #download-all-btn:hover { opacity: 0.85; }
 
+    /* ── Footer ─────────────────────────────────────────── */
     footer {
       flex-shrink: 0;
-      padding: 8px 28px;
-      border-top: 1px solid #1e2530;
+      padding: 7px 28px;
+      border-top: 1px solid var(--border);
       display: flex;
       justify-content: flex-end;
+      background: var(--bg);
     }
 
-    .footer-text {
-      font-size: 0.68rem;
-      color: #2a3545;
-      font-style: italic;
-    }
+    .footer-text { font-size: 0.66rem; color: var(--footer-color); font-style: italic; }
 
+    /* ── Main grid ───────────────────────────────────────── */
     main {
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 380px 1fr;
+      grid-template-columns: 360px 1fr;
     }
 
+    /* ── Left panel ─────────────────────────────────────── */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-right: 1px solid var(--border);
+      background: var(--bg);
+    }
+
+    .panel-header {
+      flex-shrink: 0;
+      padding: 9px 16px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    #file-count { color: var(--text-secondary); font-weight: 400; text-transform: none; letter-spacing: 0; }
+
+    /* Drop zone */
+    #drop-zone {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px 20px;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+      background: var(--bg);
+    }
+
+    #drop-zone.drag-over { background: var(--drag-over); }
+
+    .upload-icon {
+      width: 42px; height: 42px;
+      border-radius: 10px;
+      background: var(--icon-bg);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem;
+    }
+
+    #drop-zone h2 { font-size: 0.85rem; font-weight: 600; color: var(--text-primary); }
+    #drop-zone p  { font-size: 0.74rem; color: var(--text-secondary); }
+
+    .formats { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+
+    .fmt {
+      font-size: 0.63rem;
+      background: var(--fmt-bg);
+      color: var(--fmt-color);
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 7px;
+      padding: 7px 18px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover { opacity: 0.88; }
+    #file-input { display: none; }
+
+    /* File list */
+    #file-list { flex: 1; min-height: 0; overflow-y: auto; }
+
+    .file-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      transition: background 0.1s;
+      user-select: none;
+      background: var(--bg);
+    }
+
+    .file-item:hover  { background: var(--item-hover); }
+    .file-item.active { background: var(--item-active-bg); border-left: 2px solid var(--item-active-border); padding-left: 14px; }
+
+    .file-icon { font-size: 1.1rem; flex-shrink: 0; }
+    .file-info { flex: 1; min-width: 0; }
+
+    .file-name {
+      font-size: 0.8rem; font-weight: 500;
+      color: var(--file-name);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+
+    .file-status { font-size: 0.7rem; margin-top: 2px; }
+    .file-status.pending    { color: var(--status-pending); }
+    .file-status.converting { color: var(--status-converting); }
+    .file-status.done       { color: var(--status-done); }
+    .file-status.error      { color: var(--status-error); }
+
+    .file-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    .icon-btn {
+      background: var(--fmt-bg);
+      border: none; border-radius: 5px;
+      color: var(--text-muted);
+      padding: 4px 7px; cursor: pointer; font-size: 0.72rem;
+      display: flex; align-items: center;
+    }
+
+    .icon-btn:hover { opacity: 0.75; }
+    .icon-btn:disabled { opacity: 0.3; cursor: default; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid var(--spinner-track);
+      border-top-color: var(--status-converting);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .list-empty {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      height: 100%;
+      color: var(--empty-color);
+      font-size: 0.8rem; gap: 8px;
+    }
+
+    /* ── Right panel ────────────────────────────────────── */
+    .right-panel { display: flex; flex-direction: column; min-height: 0; background: var(--bg); }
+
+    .output-header {
+      flex-shrink: 0;
+      padding: 10px 18px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sub);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .output-title {
+      font-size: 0.68rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .output-file-name { font-size: 0.74rem; color: var(--text-secondary); margin-top: 1px; }
+    .output-actions   { display: flex; gap: 6px; }
+
+    .action-btn {
+      font-size: 0.7rem; border: none; border-radius: 5px;
+      padding: 4px 10px; cursor: pointer; font-weight: 500;
+    }
+
+    #copy-btn      { background: var(--copy-bg);  color: var(--copy-color); }
+    #copy-btn:hover { opacity: 0.8; }
+    #dl-single-btn  { background: var(--dl-bg);   color: var(--dl-color); }
+    #dl-single-btn:hover { opacity: 0.8; }
+
+    #output-tabs {
+      flex-shrink: 0;
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-sub);
+    }
+
+    .tab-btn {
+      padding: 8px 18px; font-size: 0.76rem; font-weight: 500;
+      color: var(--text-secondary); border: none; background: transparent;
+      cursor: pointer; border-bottom: 2px solid transparent;
+    }
+
+    .tab-btn.active { color: var(--tab-active-color); border-bottom-color: var(--accent); }
+    .tab-btn:hover:not(.active) { color: var(--text-primary); }
+
+    #empty-state {
+      flex: 1;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      color: var(--empty-color); font-size: 0.82rem; gap: 8px;
+    }
+
+    #empty-state .big { font-size: 2.2rem; }
+
+    #raw-output, #preview-output {
+      display: none; flex: 1; min-height: 0;
+      overflow-y: auto; padding: 20px 24px;
+    }
+
+    #raw-output.active, #preview-output.active { display: block; }
+
+    #raw-output {
+      font-family: "SF Mono", "Fira Code", ui-monospace, monospace;
+      font-size: 0.82rem; line-height: 1.7;
+      white-space: pre-wrap; color: var(--text-secondary);
+      background: var(--bg);
+    }
+
+    /* Preview styles */
+    #preview-output { font-size: 0.88rem; line-height: 1.7; color: var(--preview-text); background: var(--bg); }
+    #preview-output h1 { font-size: 1.5rem; color: var(--preview-h); margin: 1.2em 0 0.4em; border-bottom: 1px solid var(--preview-border); padding-bottom: 0.3em; }
+    #preview-output h2 { font-size: 1.2rem; color: var(--preview-h); margin: 1em 0 0.35em; }
+    #preview-output h3, #preview-output h4 { font-size: 1rem; color: var(--preview-h); margin: 0.9em 0 0.3em; }
+    #preview-output p  { margin-bottom: 0.8em; }
+    #preview-output ul, #preview-output ol { padding-left: 1.6em; margin-bottom: 0.8em; }
+    #preview-output li { margin-bottom: 0.25em; }
+    #preview-output code { background: var(--code-bg); padding: 1px 5px; border-radius: 4px; font-family: monospace; font-size: 0.88em; }
+    #preview-output pre { background: var(--code-bg); padding: 14px 16px; border-radius: 8px; overflow-x: auto; margin-bottom: 1em; }
+    #preview-output pre code { background: none; padding: 0; }
+    #preview-output blockquote { border-left: 3px solid var(--preview-border); padding-left: 14px; color: var(--preview-blockquote); margin: 0 0 0.8em; }
+    #preview-output table { border-collapse: collapse; width: 100%; margin-bottom: 1em; }
+    #preview-output th, #preview-output td { border: 1px solid var(--preview-border); padding: 7px 12px; text-align: left; }
+    #preview-output th { background: var(--preview-th-bg); color: var(--text-secondary); font-size: 0.82rem; }
+    #preview-output a { color: var(--preview-link); text-decoration: none; }
+    #preview-output strong { color: var(--preview-h); }
+    #preview-output hr { border: none; border-top: 1px solid var(--preview-border); margin: 1.2em 0; }
+
+    /* ── Mobile ─────────────────────────────────────────── */
     @media (max-width: 768px) {
       main {
         grid-template-columns: 1fr;
@@ -95,290 +431,36 @@
 
       .left-panel {
         border-right: none;
-        border-bottom: 1px solid #1e2530;
-        min-height: 0;
+        border-bottom: 1px solid var(--border);
         max-height: 50vh;
       }
 
-      #drop-zone {
-        padding: 16px;
-        gap: 8px;
-      }
+      .right-panel { min-height: 50vh; }
 
+      #drop-zone { padding: 16px; gap: 8px; }
       .upload-icon { width: 36px; height: 36px; font-size: 1.1rem; }
-
       #drop-zone h2 { font-size: 0.82rem; }
       #drop-zone p  { font-size: 0.7rem; }
 
-      .right-panel {
-        min-height: 50vh;
-      }
-
-      header {
-        padding: 12px 16px;
-      }
-
+      header { padding: 12px 16px; }
       .header-org { font-size: 0.72rem; }
       .header-dept { font-size: 0.62rem; }
-
-      #download-all-btn {
-        font-size: 0.72rem;
-        padding: 5px 10px;
-      }
-
+      #download-all-btn { font-size: 0.72rem; padding: 5px 10px; }
       footer { padding: 6px 16px; }
     }
-
-    /* ── Left panel ─────────────────────────────────────── */
-    .left-panel {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      border-right: 1px solid #1e2530;
-    }
-
-    .panel-header {
-      flex-shrink: 0;
-      padding: 10px 16px;
-      font-size: 0.7rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #64748b;
-      border-bottom: 1px solid #1e2530;
-      background: #0d1017;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    #file-count { color: #475569; font-weight: 400; text-transform: none; letter-spacing: 0; }
-
-    /* Drop zone */
-    #drop-zone {
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      padding: 28px 20px;
-      cursor: pointer;
-      border-bottom: 1px solid #1e2530;
-      transition: background 0.15s;
-    }
-
-    #drop-zone.drag-over { background: #0d1f30; }
-
-    .upload-icon {
-      width: 44px; height: 44px;
-      border-radius: 12px;
-      background: #1a2535;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 1.4rem;
-    }
-
-    #drop-zone h2 { font-size: 0.88rem; font-weight: 500; color: #cbd5e1; }
-    #drop-zone p  { font-size: 0.76rem; color: #475569; }
-
-    .formats {
-      display: flex; flex-wrap: wrap; gap: 4px; justify-content: center;
-    }
-
-    .fmt {
-      font-size: 0.65rem; background: #1a2535; color: #94a3b8;
-      padding: 2px 6px; border-radius: 3px;
-    }
-
-    .btn-primary {
-      background: #2563eb; color: #fff; border: none;
-      border-radius: 7px; padding: 7px 18px;
-      font-size: 0.8rem; font-weight: 500; cursor: pointer;
-    }
-
-    .btn-primary:hover { background: #1d4ed8; }
-    #file-input { display: none; }
-
-    /* File list */
-    #file-list {
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-    }
-
-    .file-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 16px;
-      border-bottom: 1px solid #1a2030;
-      cursor: pointer;
-      transition: background 0.12s;
-      user-select: none;
-    }
-
-    .file-item:hover { background: #111827; }
-    .file-item.active { background: #0d1f30; border-left: 2px solid #2563eb; padding-left: 14px; }
-
-    .file-icon { font-size: 1.1rem; flex-shrink: 0; }
-
-    .file-info { flex: 1; min-width: 0; }
-
-    .file-name {
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: #cbd5e1;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .file-status {
-      font-size: 0.7rem;
-      margin-top: 2px;
-    }
-
-    .file-status.pending  { color: #475569; }
-    .file-status.converting { color: #f59e0b; }
-    .file-status.done  { color: #34d399; }
-    .file-status.error { color: #f87171; }
-
-    .file-actions { display: flex; gap: 6px; flex-shrink: 0; }
-
-    .icon-btn {
-      background: #1a2535; border: none; border-radius: 5px;
-      color: #64748b; padding: 4px 7px; cursor: pointer; font-size: 0.72rem;
-      display: flex; align-items: center;
-    }
-
-    .icon-btn:hover { background: #1e2d42; color: #94a3b8; }
-    .icon-btn:disabled { opacity: 0.3; cursor: default; }
-
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .spinner {
-      width: 14px; height: 14px;
-      border: 2px solid #1e2530;
-      border-top-color: #f59e0b;
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
-      flex-shrink: 0;
-    }
-
-    /* Empty list */
-    .list-empty {
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      height: 100%; color: #2a3545;
-      font-size: 0.8rem; gap: 8px;
-    }
-
-    /* ── Right panel ────────────────────────────────────── */
-    .right-panel {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
-
-    .output-header {
-      flex-shrink: 0;
-      padding: 10px 18px;
-      border-bottom: 1px solid #1e2530;
-      background: #0d1017;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .output-title {
-      font-size: 0.7rem; font-weight: 600;
-      text-transform: uppercase; letter-spacing: 0.08em; color: #64748b;
-    }
-
-    .output-file-name {
-      font-size: 0.75rem; color: #475569;
-    }
-
-    .output-actions { display: flex; gap: 6px; }
-
-    .action-btn {
-      font-size: 0.7rem; border: none; border-radius: 5px;
-      padding: 3px 10px; cursor: pointer;
-    }
-
-    #copy-btn { background: #1a2535; color: #94a3b8; }
-    #copy-btn:hover { background: #1e2d42; color: #e2e8f0; }
-    #dl-single-btn { background: #162032; color: #60a5fa; }
-    #dl-single-btn:hover { background: #1a2d47; }
-
-    #output-tabs {
-      flex-shrink: 0;
-      display: flex;
-      border-bottom: 1px solid #1e2530;
-      background: #0d1017;
-    }
-
-    .tab-btn {
-      padding: 8px 18px; font-size: 0.76rem; font-weight: 500;
-      color: #475569; border: none; background: transparent;
-      cursor: pointer; border-bottom: 2px solid transparent;
-    }
-
-    .tab-btn.active { color: #60a5fa; border-bottom-color: #2563eb; }
-    .tab-btn:hover:not(.active) { color: #94a3b8; }
-
-    #empty-state {
-      flex: 1;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      color: #2a3545; font-size: 0.82rem; gap: 8px;
-    }
-
-    #empty-state .big { font-size: 2.2rem; }
-
-    #raw-output, #preview-output {
-      display: none;
-      flex: 1; min-height: 0;
-      overflow-y: auto;
-      padding: 20px 24px;
-    }
-
-    #raw-output.active, #preview-output.active { display: block; }
-
-    #raw-output {
-      font-family: "SF Mono", "Fira Code", ui-monospace, monospace;
-      font-size: 0.82rem; line-height: 1.7;
-      white-space: pre-wrap; color: #94a3b8;
-    }
-
-    #preview-output { font-size: 0.88rem; line-height: 1.7; color: #cbd5e1; }
-    #preview-output h1 { font-size: 1.5rem; color: #e2e8f0; margin: 1.2em 0 0.4em; border-bottom: 1px solid #1e2530; padding-bottom: 0.3em; }
-    #preview-output h2 { font-size: 1.2rem; color: #e2e8f0; margin: 1em 0 0.35em; }
-    #preview-output h3, #preview-output h4 { font-size: 1rem; color: #e2e8f0; margin: 0.9em 0 0.3em; }
-    #preview-output p  { margin-bottom: 0.8em; }
-    #preview-output ul, #preview-output ol { padding-left: 1.6em; margin-bottom: 0.8em; }
-    #preview-output li { margin-bottom: 0.25em; }
-    #preview-output code { background: #1a2535; padding: 1px 5px; border-radius: 4px; font-family: monospace; font-size: 0.88em; }
-    #preview-output pre { background: #1a2535; padding: 14px 16px; border-radius: 8px; overflow-x: auto; margin-bottom: 1em; }
-    #preview-output pre code { background: none; padding: 0; }
-    #preview-output blockquote { border-left: 3px solid #334155; padding-left: 14px; color: #64748b; margin: 0 0 0.8em; }
-    #preview-output table { border-collapse: collapse; width: 100%; margin-bottom: 1em; }
-    #preview-output th, #preview-output td { border: 1px solid #1e2530; padding: 7px 12px; text-align: left; }
-    #preview-output th { background: #1a2535; color: #94a3b8; font-size: 0.82rem; }
-    #preview-output a { color: #60a5fa; text-decoration: none; }
-    #preview-output strong { color: #e2e8f0; }
-    #preview-output hr { border: none; border-top: 1px solid #1e2530; margin: 1.2em 0; }
   </style>
 </head>
 <body>
   <header>
     <div class="header-left">
       <h1>MarkItDown</h1>
+      <button id="theme-toggle" title="Toggle theme">☀️</button>
     </div>
+    <button id="download-all-btn" onclick="downloadAll()">⬇ Download All as ZIP</button>
     <div class="header-right">
       <span class="header-org">Welspun One</span>
       <span class="header-dept">AI Department</span>
     </div>
-    <button id="download-all-btn" onclick="downloadAll()">⬇ Download All as ZIP</button>
   </header>
 
   <main>
@@ -388,7 +470,6 @@
         <span>Files</span>
         <span id="file-count"></span>
       </div>
-
       <div id="drop-zone">
         <div class="upload-icon">📄</div>
         <h2>Drop files here</h2>
@@ -402,11 +483,8 @@
         <button class="btn-primary" id="choose-btn">Choose files</button>
         <input type="file" id="file-input" multiple />
       </div>
-
       <div id="file-list">
-        <div class="list-empty" id="list-empty">
-          <span>No files yet</span>
-        </div>
+        <div class="list-empty" id="list-empty"><span>No files yet</span></div>
       </div>
     </div>
 
@@ -422,12 +500,10 @@
           <button class="action-btn" id="dl-single-btn">⬇ Download .md</button>
         </div>
       </div>
-
       <div id="output-tabs">
         <button class="tab-btn active" data-tab="raw">Raw</button>
         <button class="tab-btn" data-tab="preview">Preview</button>
       </div>
-
       <div id="empty-state">
         <span class="big">✦</span>
         <span>Select a converted file to preview it</span>
@@ -442,26 +518,37 @@
   </footer>
 
   <script>
+    // ── Theme ────────────────────────────────────────────────────────────────
+    const themeBtn = document.getElementById("theme-toggle");
+    const savedTheme = localStorage.getItem("theme") || "light";
+    if (savedTheme === "dark") { document.body.classList.add("dark"); themeBtn.textContent = "🌙"; }
+
+    themeBtn.addEventListener("click", () => {
+      const isDark = document.body.classList.toggle("dark");
+      themeBtn.textContent = isDark ? "🌙" : "☀️";
+      localStorage.setItem("theme", isDark ? "dark" : "light");
+    });
+
     // ── State ────────────────────────────────────────────────────────────────
-    const files = [];   // { id, file, status, markdown, error }
+    const files = [];
     let activeId = null;
     let currentTab = "raw";
 
     // ── DOM refs ─────────────────────────────────────────────────────────────
-    const dropZone      = document.getElementById("drop-zone");
-    const fileInput     = document.getElementById("file-input");
-    const chooseBtn     = document.getElementById("choose-btn");
-    const fileList      = document.getElementById("file-list");
-    const listEmpty     = document.getElementById("list-empty");
-    const fileCount     = document.getElementById("file-count");
+    const dropZone       = document.getElementById("drop-zone");
+    const fileInput      = document.getElementById("file-input");
+    const chooseBtn      = document.getElementById("choose-btn");
+    const fileList       = document.getElementById("file-list");
+    const listEmpty      = document.getElementById("list-empty");
+    const fileCount      = document.getElementById("file-count");
     const downloadAllBtn = document.getElementById("download-all-btn");
-    const emptyState    = document.getElementById("empty-state");
-    const rawOutput     = document.getElementById("raw-output");
-    const previewOutput = document.getElementById("preview-output");
-    const outputActions = document.getElementById("output-actions");
+    const emptyState     = document.getElementById("empty-state");
+    const rawOutput      = document.getElementById("raw-output");
+    const previewOutput  = document.getElementById("preview-output");
+    const outputActions  = document.getElementById("output-actions");
     const outputFileName = document.getElementById("output-file-name");
-    const copyBtn       = document.getElementById("copy-btn");
-    const dlSingleBtn   = document.getElementById("dl-single-btn");
+    const copyBtn        = document.getElementById("copy-btn");
+    const dlSingleBtn    = document.getElementById("dl-single-btn");
 
     // ── File picking ─────────────────────────────────────────────────────────
     chooseBtn.addEventListener("click", e => { e.stopPropagation(); fileInput.click(); });
@@ -474,7 +561,7 @@
     });
     dropZone.addEventListener("click", e => { if (e.target !== chooseBtn) fileInput.click(); });
 
-    // ── Add files ────────────────────────────────────────────────────────────
+    // ── Add & convert ────────────────────────────────────────────────────────
     function addFiles(newFiles) {
       newFiles.forEach(file => {
         const id = Date.now() + Math.random();
@@ -486,39 +573,28 @@
       listEmpty.style.display = "none";
     }
 
-    // ── Convert ──────────────────────────────────────────────────────────────
     function convertFile(entry) {
       entry.status = "converting";
       updateFileItem(entry);
-
       const form = new FormData();
       form.append("file", entry.file);
-
       fetch("/convert", { method: "POST", body: form })
         .then(r => r.json())
         .then(data => {
-          if (data.error) {
-            entry.status = "error";
-            entry.error  = data.error;
-          } else {
-            entry.status   = "done";
-            entry.markdown = data.markdown;
-          }
+          if (data.error) { entry.status = "error"; entry.error = data.error; }
+          else            { entry.status = "done";  entry.markdown = data.markdown; }
           updateFileItem(entry);
           updateCount();
           updateDownloadAll();
-          // Auto-select first completed file
           if (activeId === null && entry.status === "done") selectFile(entry.id);
         })
         .catch(() => {
-          entry.status = "error";
-          entry.error  = "Network error";
-          updateFileItem(entry);
-          updateCount();
+          entry.status = "error"; entry.error = "Network error";
+          updateFileItem(entry); updateCount();
         });
     }
 
-    // ── Render file list ─────────────────────────────────────────────────────
+    // ── File list rendering ───────────────────────────────────────────────────
     function fileIcon(name) {
       const ext = name.split(".").pop().toLowerCase();
       const map = { pdf:"📕", doc:"📘", docx:"📘", ppt:"📙", pptx:"📙",
@@ -543,41 +619,35 @@
     }
 
     function itemHTML(entry) {
-      const statusLabel = { pending: "Waiting…", converting: "Converting…", done: "Done", error: "Failed" }[entry.status];
+      const labels  = { pending:"Waiting…", converting:"Converting…", done:"Done", error:"Failed" };
       const spinner = entry.status === "converting" ? `<div class="spinner"></div>` : "";
       const dlBtn   = entry.status === "done"
-        ? `<button class="icon-btn" title="Download" onclick="event.stopPropagation(); downloadSingle(${entry.id})">⬇</button>`
+        ? `<button class="icon-btn" title="Download" onclick="event.stopPropagation();downloadSingle(${entry.id})">⬇</button>`
         : `<button class="icon-btn" disabled>⬇</button>`;
       return `
         ${spinner || `<span class="file-icon">${fileIcon(entry.file.name)}</span>`}
         <div class="file-info">
           <div class="file-name" title="${entry.file.name}">${entry.file.name}</div>
-          <div class="file-status ${entry.status}">${entry.status === "error" ? entry.error : statusLabel}</div>
+          <div class="file-status ${entry.status}">${entry.status === "error" ? entry.error : labels[entry.status]}</div>
         </div>
         <div class="file-actions">${dlBtn}</div>`;
     }
 
     function updateCount() {
-      const done  = files.filter(f => f.status === "done").length;
-      const total = files.length;
-      fileCount.textContent = total ? `${done}/${total} done` : "";
+      const done = files.filter(f => f.status === "done").length;
+      fileCount.textContent = files.length ? `${done}/${files.length} done` : "";
     }
 
     function updateDownloadAll() {
-      const hasDone = files.some(f => f.status === "done");
-      downloadAllBtn.style.display = hasDone ? "flex" : "none";
+      downloadAllBtn.style.display = files.some(f => f.status === "done") ? "flex" : "none";
     }
 
-    // ── Select file for preview ───────────────────────────────────────────────
+    // ── Preview ───────────────────────────────────────────────────────────────
     function selectFile(id) {
       activeId = id;
       const entry = files.find(f => f.id === id);
-
-      // Highlight active row
-      document.querySelectorAll(".file-item").forEach(el => {
-        el.classList.toggle("active", parseFloat(el.dataset.id) === id);
-      });
-
+      document.querySelectorAll(".file-item").forEach(el =>
+        el.classList.toggle("active", parseFloat(el.dataset.id) === id));
       if (!entry || entry.status !== "done") {
         emptyState.style.display = "flex";
         rawOutput.style.display = previewOutput.style.display = "none";
@@ -585,7 +655,6 @@
         outputFileName.textContent = "";
         return;
       }
-
       outputFileName.textContent = entry.file.name;
       rawOutput.textContent = entry.markdown;
       previewOutput.innerHTML = renderMarkdown(entry.markdown);
@@ -594,10 +663,9 @@
       showTab(currentTab);
     }
 
-    // ── Tabs ─────────────────────────────────────────────────────────────────
-    document.querySelectorAll(".tab-btn").forEach(b => {
-      b.addEventListener("click", () => showTab(b.dataset.tab));
-    });
+    // ── Tabs ──────────────────────────────────────────────────────────────────
+    document.querySelectorAll(".tab-btn").forEach(b =>
+      b.addEventListener("click", () => showTab(b.dataset.tab)));
 
     function showTab(tab) {
       currentTab = tab;
@@ -607,7 +675,7 @@
       previewOutput.style.display = tab === "preview" ? "block" : "none";
     }
 
-    // ── Copy ─────────────────────────────────────────────────────────────────
+    // ── Copy / Download ───────────────────────────────────────────────────────
     copyBtn.addEventListener("click", () => {
       const entry = files.find(f => f.id === activeId);
       if (!entry) return;
@@ -617,7 +685,6 @@
       });
     });
 
-    // ── Download single ───────────────────────────────────────────────────────
     dlSingleBtn.addEventListener("click", () => {
       const entry = files.find(f => f.id === activeId);
       if (entry) downloadSingle(entry.id);
@@ -629,21 +696,16 @@
       triggerDownload(entry.markdown, mdName(entry.file.name));
     }
 
-    // ── Download all as ZIP ───────────────────────────────────────────────────
     async function downloadAll() {
       const done = files.filter(f => f.status === "done");
       if (!done.length) return;
-
       const zip = new JSZip();
-      done.forEach(entry => zip.file(mdName(entry.file.name), entry.markdown));
-
+      done.forEach(e => zip.file(mdName(e.file.name), e.markdown));
       const blob = await zip.generateAsync({ type: "blob" });
       triggerDownload(blob, "markitdown-export.zip");
     }
 
-    function mdName(filename) {
-      return filename.replace(/\.[^.]+$/, "") + ".md";
-    }
+    function mdName(f) { return f.replace(/\.[^.]+$/, "") + ".md"; }
 
     function triggerDownload(content, filename) {
       const url = URL.createObjectURL(
@@ -658,37 +720,29 @@
 
     // ── Markdown renderer ─────────────────────────────────────────────────────
     function renderMarkdown(text) {
-      let html = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-      html = html.replace(/```[\w]*\n([\s\S]*?)```/g, "<pre><code>$1</code></pre>");
-      html = html
-        .replace(/^#{6}\s+(.+)$/gm,"<h6>$1</h6>").replace(/^#{5}\s+(.+)$/gm,"<h5>$1</h5>")
-        .replace(/^#{4}\s+(.+)$/gm,"<h4>$1</h4>").replace(/^#{3}\s+(.+)$/gm,"<h3>$1</h3>")
-        .replace(/^#{2}\s+(.+)$/gm,"<h2>$1</h2>").replace(/^#{1}\s+(.+)$/gm,"<h1>$1</h1>");
-      html = html.replace(/^---+$/gm,"<hr>");
-      html = html
-        .replace(/\*\*\*(.+?)\*\*\*/g,"<strong><em>$1</em></strong>")
-        .replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")
-        .replace(/\*(.+?)\*/g,"<em>$1</em>")
-        .replace(/`([^`]+)`/g,"<code>$1</code>");
-      html = html
-        .replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img src="$2" alt="$1" style="max-width:100%">')
-        .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2">$1</a>');
-      html = html.replace(/^&gt;\s?(.+)$/gm,"<blockquote>$1</blockquote>");
-      html = html.replace(/^[-*+]\s+(.+)$/gm,"<li>$1</li>");
-      html = html.replace(/(<li>[\s\S]+?<\/li>)(\n(?!<li>)|$)/g,"<ul>$1</ul>$2");
-      html = html.replace(/((?:^\|.+\|\n)+)/gm, table => {
-        const rows = table.trim().split("\n").filter(r => !/^\|[-:| ]+\|$/.test(r));
-        if (!rows.length) return table;
+      let h = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      h = h.replace(/```[\w]*\n([\s\S]*?)```/g,"<pre><code>$1</code></pre>");
+      h = h.replace(/^#{6}\s+(.+)$/gm,"<h6>$1</h6>").replace(/^#{5}\s+(.+)$/gm,"<h5>$1</h5>")
+           .replace(/^#{4}\s+(.+)$/gm,"<h4>$1</h4>").replace(/^#{3}\s+(.+)$/gm,"<h3>$1</h3>")
+           .replace(/^#{2}\s+(.+)$/gm,"<h2>$1</h2>").replace(/^#{1}\s+(.+)$/gm,"<h1>$1</h1>");
+      h = h.replace(/^---+$/gm,"<hr>");
+      h = h.replace(/\*\*\*(.+?)\*\*\*/g,"<strong><em>$1</em></strong>")
+           .replace(/\*\*(.+?)\*\*/g,"<strong>$1</strong>")
+           .replace(/\*(.+?)\*/g,"<em>$1</em>")
+           .replace(/`([^`]+)`/g,"<code>$1</code>");
+      h = h.replace(/!\[([^\]]*)\]\(([^)]+)\)/g,'<img src="$2" alt="$1" style="max-width:100%">')
+           .replace(/\[([^\]]+)\]\(([^)]+)\)/g,'<a href="$2">$1</a>');
+      h = h.replace(/^&gt;\s?(.+)$/gm,"<blockquote>$1</blockquote>");
+      h = h.replace(/^[-*+]\s+(.+)$/gm,"<li>$1</li>");
+      h = h.replace(/(<li>[\s\S]+?<\/li>)(\n(?!<li>)|$)/g,"<ul>$1</ul>$2");
+      h = h.replace(/((?:^\|.+\|\n)+)/gm, t => {
+        const rows = t.trim().split("\n").filter(r => !/^\|[-:| ]+\|$/.test(r));
+        if (!rows.length) return t;
         const cell = (r, tag) => r.replace(/^\||\|$/g,"").split("|").map(c=>`<${tag}>${c.trim()}</${tag}>`).join("");
         return "<table><thead><tr>"+cell(rows[0],"th")+"</tr></thead><tbody>"+rows.slice(1).map(r=>"<tr>"+cell(r,"td")+"</tr>").join("")+"</tbody></table>";
       });
       const BLOCK = /^(<h[1-6]|<ul|<ol|<li|<pre|<table|<blockquote|<hr)/;
-      html = html.split("\n").map(line => {
-        if (line==="") return "<br>";
-        if (BLOCK.test(line)) return line;
-        return "<p>"+line+"</p>";
-      }).join("\n");
-      return html;
+      return h.split("\n").map(l => l===""?"<br>":BLOCK.test(l)?l:"<p>"+l+"</p>").join("\n");
     }
   </script>
 </body>
