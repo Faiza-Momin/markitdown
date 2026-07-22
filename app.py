@@ -4,6 +4,7 @@ import base64
 import tempfile
 import requests
 import fitz  # PyMuPDF
+from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 from flask import Flask, request, jsonify, render_template
 from markitdown import MarkItDown
@@ -16,6 +17,7 @@ IMAGE_MAX_BYTES = 20 * 1024 * 1024   # Power Automate hard limit
 IMAGE_TARGET_BYTES = 19 * 1024 * 1024  # compress to this to leave headroom
 PDF_SPLIT_THRESHOLD = 10             # pages: split anything above this
 PDF_CHUNK_PAGES = 3                  # pages per chunk (safe for PA 2-min timeout)
+OCR_CONCURRENCY = 5                  # chunks OCR'd in parallel
 
 _converter = None
 
@@ -86,7 +88,7 @@ def ocr_pdf(pdf_bytes):
         src.close()
         return call_ocr(pdf_bytes)
 
-    parts = []
+    chunks = []
     for start in range(0, total_pages, PDF_CHUNK_PAGES):
         end = min(start + PDF_CHUNK_PAGES, total_pages) - 1
         chunk_doc = fitz.open()
@@ -98,11 +100,14 @@ def ocr_pdf(pdf_bytes):
         if len(chunk_bytes) > IMAGE_MAX_BYTES:
             continue
 
-        text = call_ocr(chunk_bytes)
-        if text:
-            parts.append(text)
+        chunks.append(chunk_bytes)
 
     src.close()
+
+    with ThreadPoolExecutor(max_workers=OCR_CONCURRENCY) as executor:
+        results = executor.map(call_ocr, chunks)
+        parts = [text for text in results if text]
+
     return "\n\n".join(parts)
 
 
