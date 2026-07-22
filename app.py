@@ -64,7 +64,7 @@ def call_ocr(file_bytes):
     resp = requests.post(
         endpoint,
         json={"fileBase64": b64},
-        timeout=130,  # Power Automate has a 2-minute flow timeout
+        timeout=200,  # Power Automate flow timeout is now 3 minutes
     )
     resp.raise_for_status()
     data = resp.json()
